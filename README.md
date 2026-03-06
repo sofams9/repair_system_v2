@@ -35,5 +35,5 @@
 
 1. Клонируйте репозиторий:
    ```bash
-   git clone https://github.com/soooomaaaa/repair_system_v2.git
+   git clone https://github.com/sofams9/repair_system_v2.git
    cd repair_system_v2
