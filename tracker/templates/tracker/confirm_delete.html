@@ -1,0 +1,40 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Подтверждение удаления{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Подтверждение удаления</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    Вы действительно хотите удалить <strong>{{ object_name }}</strong>?
+                </p>
+                <p class="text-muted">
+                    {{ object }}
+                </p>
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-circle"></i> 
+                    Это действие нельзя отменить!
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ cancel_url|default:'javascript:history.back()' }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Отмена
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

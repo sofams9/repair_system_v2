@@ -1,0 +1,226 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Заявка #{{ request.id }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clipboard-data"></i> Заявка #{{ request.id }}</h2>
+    <div>
+        <a href="{% url 'request_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+        {% if user.role == 'user' and request.status == 'new' %}
+        <a href="{% url 'request_update' request.id %}" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> Изменить
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Информация о заявке</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Статус:</strong>
+                        <span class="badge status-{{ request.status }} ms-2">
+                            {{ request.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Приоритет:</strong>
+                        <span class="priority-{{ request.priority }} ms-2">
+                            {{ request.get_priority_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Создана:</strong> {{ request.created_at|date:"d.m.Y H:i" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Обновлена:</strong> {{ request.updated_at|date:"d.m.Y H:i" }}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <strong>Оборудование:</strong>
+                    <p class="mb-0">
+                        {% if request.equipment %}
+                        {{ request.equipment.name }} 
+                        ({{ request.equipment.get_equipment_type_display }})
+                        {% if request.equipment.model %}
+                        - {{ request.equipment.model }}
+                        {% endif %}
+                        {% else %}
+                        <span class="text-muted">Не указано</span>
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Описание проблемы:</strong>
+                    <p class="mb-0">{{ request.problem_description|linebreaks }}</p>
+                </div>
+                
+                {% if request.additional_info %}
+                <div class="mb-3">
+                    <strong>Дополнительная информация:</strong>
+                    <p class="mb-0">{{ request.additional_info|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                {% if request.desired_completion_date %}
+                <div class="mb-3">
+                    <strong>Желаемая дата выполнения:</strong>
+                    {{ request.desired_completion_date|date:"d.m.Y" }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if request.attachments.all %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-paperclip"></i> Вложения ({{ request.attachments.count }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for attachment in request.attachments.all %}
+                    <div class="col-md-4">
+                        <div class="card">
+                            {% if attachment.file_type == 'image' %}
+                            <img src="{{ attachment.file.url }}" class="card-img-top" alt="Attachment">
+                            {% else %}
+                            <div class="card-body text-center">
+                                <i class="bi bi-file-earmark display-4"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-footer">
+                                <small class="text-muted">{{ attachment.file.name|slice:"30:" }}</small><br>
+                                <a href="{{ attachment.file.url }}" class="btn btn-sm btn-primary mt-2" download>
+                                    <i class="bi bi-download"></i> Скачать
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+ 
+        {% if history %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> История изменений</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for item in history %}
+                    <li class="list-group-item">
+                        <small class="text-muted">{{ item.timestamp|date:"d.m.Y H:i" }}</small><br>
+                        {{ item.description }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Контактная информация</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Клиент:</strong> {{ request.user.email }}</p>
+                <p class="mb-2"><strong>Телефон:</strong> {{ request.user.phone }}</p>
+                {% if request.contact_preference %}
+                <p class="mb-0"><strong>Предпочтительный способ связи:</strong> 
+                    {{ request.get_contact_preference_display }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Исполнитель</h5>
+            </div>
+            <div class="card-body">
+                {% if request.assigned_to %}
+                <p class="mb-2"><strong>{{ request.assigned_to.email }}</strong></p>
+                <p class="mb-0 text-muted">Назначен: {{ request.assigned_at|date:"d.m.Y H:i" }}</p>
+                {% else %}
+                <p class="text-muted mb-0">Сотрудник не назначен</p>
+                {% endif %}
+            </div>
+        </div>
+    
+        {% if user.role == 'admin' %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Назначить сотрудника</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'request_assign' request.id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="assigned_to" class="form-label">Сотрудник</label>
+                        <select name="assigned_to" id="assigned_to" class="form-select" required>
+                            <option value="">Выберите сотрудника</option>
+                            {% for staff in staff_members %}
+                            <option value="{{ staff.id }}" 
+                                    {% if request.assigned_to_id == staff.id %}selected{% endif %}>
+                                {{ staff.email }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle"></i> Назначить
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Изменить статус</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'request_update_status' request.id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Новый статус</label>
+                        <select name="status" id="status" class="form-select" required>
+                            {% for value, label in statuses %}
+                            <option value="{{ value }}" {% if request.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="status_comment" class="form-label">Комментарий</label>
+                        <textarea name="status_comment" id="status_comment" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle"></i> Обновить статус
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

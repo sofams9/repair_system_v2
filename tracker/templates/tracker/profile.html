@@ -1,0 +1,136 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-person-circle"></i> Мой профиль</h2>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-person-circle display-1 text-primary"></i>
+                </div>
+                <h5 class="card-title">{{ user.email }}</h5>
+                <p class="text-muted mb-2">
+                    <span class="badge bg-{{ user.role|yesno:'success,info,secondary' }}">
+                        {{ user.get_role_display }}
+                    </span>
+                </p>
+                <p class="text-muted small">
+                    Зарегистрирован: {{ user.date_joined|date:"d.m.Y" }}
+                </p>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">Статистика</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Заявок всего:</span>
+                        <strong>{{ total_requests }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Активных:</span>
+                        <strong>{{ active_requests }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Оборудования:</span>
+                        <strong>{{ equipment_count }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Редактировать профиль</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" name="email" id="email" class="form-control" 
+                               value="{{ user.email }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Телефон</label>
+                        <input type="tel" name="phone" id="phone" class="form-control" 
+                               value="{{ user.phone|default:'' }}" 
+                               placeholder="+7 (___) ___-__-__">
+                    </div>
+                    <button type="submit" name="update_profile" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Сохранить изменения
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Сменить пароль</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="old_password" class="form-label">Текущий пароль</label>
+                        <input type="password" name="old_password" id="old_password" 
+                               class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password1" class="form-label">Новый пароль</label>
+                        <input type="password" name="new_password1" id="new_password1" 
+                               class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password2" class="form-label">Подтверждение пароля</label>
+                        <input type="password" name="new_password2" id="new_password2" 
+                               class="form-control" required>
+                    </div>
+                    <button type="submit" name="change_password" class="btn btn-warning">
+                        <i class="bi bi-key"></i> Сменить пароль
+                    </button>
+                </form>
+            </div>
+        </div>
+     
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Настройки уведомлений</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" name="email_notifications" 
+                               id="email_notifications" 
+                               {% if user.profile.email_notifications %}checked{% endif %}>
+                        <label class="form-check-label" for="email_notifications">
+                            Email уведомления о статусе заявок
+                        </label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" name="sms_notifications" 
+                               id="sms_notifications"
+                               {% if user.profile.sms_notifications %}checked{% endif %}>
+                        <label class="form-check-label" for="sms_notifications">
+                            SMS уведомления (если указан телефон)
+                        </label>
+                    </div>
+                    <button type="submit" name="update_notifications" class="btn btn-primary">
+                        Сохранить настройки
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

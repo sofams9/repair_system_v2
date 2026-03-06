@@ -1,0 +1,145 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Отзывы клиентов{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-5 mb-3"><i class="bi bi-chat-heart"></i> Отзывы клиентов</h1>
+    <p class="lead text-muted">Что говорят о нас наши клиенты</p>
+    
+    <div class="mt-4">
+        <div class="display-4 rating-stars mb-2">
+            {% if average_rating %}
+            {% for i in "12345"|make_list %}
+                {% if forloop.counter <= average_rating|floatformat:"0"|add:0 %}
+                <i class="bi bi-star-fill"></i>
+                {% else %}
+                <i class="bi bi-star"></i>
+                {% endif %}
+            {% endfor %}
+            {% else %}
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+            {% endif %}
+        </div>
+        <h3>
+            {% if average_rating %}
+            {{ average_rating|floatformat:1 }}
+            {% else %}
+            0.0
+            {% endif %}
+            <small class="text-muted">из 5</small>
+        </h3>
+        <p class="text-muted">{{ total_reviews }} отзывов</p>
+    </div>
+</div>
+
+{% if user.is_authenticated and not user_has_review %}
+<div class="card mb-5">
+    <div class="card-header">
+        <h5 class="mb-0">Оставить отзыв</h5>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Оценка</label>
+                <div class="rating-input">
+                    {% for i in "12345"|make_list %}
+                    <input type="radio" name="rating" value="{{ forloop.counter }}" 
+                           id="star{{ forloop.counter }}" class="btn-check" required>
+                    <label for="star{{ forloop.counter }}" class="btn btn-outline-warning">
+                        <i class="bi bi-star"></i> {{ forloop.counter }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="comment" class="form-label">Ваш отзыв</label>
+                <textarea name="comment" id="comment" class="form-control" rows="4" required 
+                          placeholder="Расскажите о вашем опыте..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-send"></i> Отправить отзыв
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    {% for review in reviews %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="rating-stars">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= review.rating %}
+                            <i class="bi bi-star-fill"></i>
+                            {% else %}
+                            <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <small class="text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+                </div>
+                <p class="card-text">"{{ review.comment }}"</p>
+            </div>
+            <div class="card-footer bg-white border-top">
+                <small class="text-muted">
+                    <i class="bi bi-person"></i> {{ review.user.email }}
+                </small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="bi bi-inbox"></i> Пока нет отзывов. Будьте первым!
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1">Первая</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Пред.</a>
+        </li>
+        {% endif %}
+        
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">След.</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.rating-input .btn-check:checked + .btn {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #000;
+}
+</style>
+{% endblock %}
